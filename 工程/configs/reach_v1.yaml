@@ -1,0 +1,52 @@
+version: 1
+task: POSITION_ONLY_REACH
+tcp:
+  method: area_centroid_of_all_opposing_collision_faces
+  link6_position_m: [0.0, 0.0, 0.1033633333336]
+  rotation: [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+  geometry_agreement_m: 0.000001
+control:
+  dt_s: 0.02
+  arm_increment_rad: 0.02
+  gripper_increment_range_fraction: 0.02857142857142857
+observation:
+  position_scale_m: 1.0
+  arm_velocity_scale_rad_s: 2.0
+  finger_velocity_scale_m_s: 0.1
+episode:
+  success_threshold_m: 0.02
+  success_hold_steps: 3
+  max_steps: 200
+reward:
+  progress: 10.0
+  arm_action: 0.01
+  gripper_action: 0.001
+  clearance: 0.05
+  time: 0.01
+  success: 10.0
+  collision: 10.0
+  invalid_state: 10.0
+  clearance_distance_m: 0.03
+collision:
+  joint_limit_tolerance_rad_or_m: 0.00001
+  numerical_touch_tolerance_m: 0.000001
+  query_distance_m: 0.05
+  allowed_adjacent_body_pairs:
+    - [base_link, link1]
+    - [link1, link2]
+    - [link2, link3]
+    - [link3, link4]
+    - [link4, link5]
+    - [link5, link6]
+    - [link6, link7]
+    - [link6, link8]
+workspace:
+  seed: 20261105
+  size: 48
+  max_candidates: 1024
+  arm_half_span_rad: [0.7, 0.5, 0.5, 0.5, 0.5, 0.7]
+  start_goal_min_distance_m: 0.04
+  reference_joint1_delta_rad: 0.12
+  interpolation_max_joint_step_rad: 0.01
+  obstacle_half_extents_m: [0.025, 0.025, 0.025]
+  obstacle_min_home_distance_m: 0.15

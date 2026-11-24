@@ -1,0 +1,11 @@
+﻿parameter,value
+angle_deg,-11
+episode,0
+method,fixed
+gap_mm,1.95
+selected_tick,261
+radius_mm,3.5
+length_mm,12
+target_force_N,1.0
+target_feed_mm_s,3.0
+fk_native_TCP_difference_mm,1.2586013583571653e-13

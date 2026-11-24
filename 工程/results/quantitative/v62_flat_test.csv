@@ -1,0 +1,7 @@
+﻿protocol,method,cases,rework_mm,duration_s
+v62_flat_test,base,16,5.125,9.23875
+v62_flat_test,entry,16,0.9375,11.38125
+v62_flat_test,exit,16,4.125,8.74875
+v62_flat_test,both,16,0.0,10.91125
+v62_flat_test,selected_fixed_0.8,16,2.5,12.165000000000001
+v62_flat_test,selected_fixed_1.0,16,0.9375,10.5475

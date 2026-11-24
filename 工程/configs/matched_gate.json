@@ -1,0 +1,62 @@
+{
+  "gates": {
+    "qualified": true,
+    "observable": true,
+    "state_value": true,
+    "headroom": true
+  },
+  "allow_ppo": true,
+  "floor_mm": 1.0,
+  "cells": [
+    {
+      "angle": -10,
+      "best_observed_mm": 3.5,
+      "strong_mm": 4.0,
+      "fixed_mm": 3.5,
+      "online_estimate_deg": -7.676967296538476,
+      "matched_best_observed_mm": 3.5
+    },
+    {
+      "angle": -8,
+      "best_observed_mm": 4.0,
+      "strong_mm": 5.0,
+      "fixed_mm": 7.0,
+      "online_estimate_deg": -5.790840284368916,
+      "matched_best_observed_mm": 4.0
+    },
+    {
+      "angle": 8,
+      "best_observed_mm": 9.0,
+      "strong_mm": 9.0,
+      "fixed_mm": 11.5,
+      "online_estimate_deg": 10.792989224484506,
+      "matched_best_observed_mm": 7.0
+    },
+    {
+      "angle": 10,
+      "best_observed_mm": 8.5,
+      "strong_mm": 9.0,
+      "fixed_mm": 11.5,
+      "online_estimate_deg": 14.765400407611343,
+      "matched_best_observed_mm": 8.0
+    }
+  ],
+  "strong_headroom_mm": [
+    0.5,
+    1.0,
+    0.0,
+    0.5
+  ],
+  "opportunity_vs_fixed_mm": [
+    0.0,
+    3.0,
+    2.5,
+    3.0
+  ],
+  "matched_headroom_mm": [
+    0.5,
+    1.0,
+    2.0,
+    1.0
+  ]
+}

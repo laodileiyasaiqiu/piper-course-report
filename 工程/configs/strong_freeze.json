@@ -1,0 +1,34 @@
+{
+  "strong": {
+    "method": "schedule",
+    "gain": 0.004,
+    "angle": 0.0,
+    "span": 12.0,
+    "slopes": [
+      -10,
+      10
+    ]
+  },
+  "online": {
+    "method": "online",
+    "gain": 0.008,
+    "angle": 0.0,
+    "span": 12.0
+  },
+  "schedule": {
+    "method": "schedule",
+    "gain": 0.004,
+    "angle": 0.0,
+    "span": 12.0,
+    "slopes": [
+      -10,
+      10
+    ]
+  },
+  "fixed": {
+    "method": "fixed",
+    "gain": 0.006,
+    "angle": 0,
+    "span": 1.0
+  }
+}

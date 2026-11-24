@@ -1,0 +1,10 @@
+﻿protocol,method,cases,rework_mm,duration_s
+v62_curve_dev,fixed_0,8,1.125,11.790000000000001
+v62_curve_dev,fixed_1,8,4.0,10.305
+v62_curve_dev,fixed_2,8,1.75,11.8075
+v62_curve_dev,fixed_3,8,6.0,10.2425
+v62_curve_dev,fixed_4,8,3.6875,11.775
+v62_curve_dev,fixed_5,8,8.625,10.235
+v62_curve_dev,reactive,8,0.0,10.6575
+v62_curve_dev,preview,8,0.375,11.77
+v62_curve_dev,preview_PI,8,0.0,10.655000000000001

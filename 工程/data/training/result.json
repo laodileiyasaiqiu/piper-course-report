@@ -1,0 +1,53 @@
+{
+  "status": "COMPLETE",
+  "control_records": 24000,
+  "native_steps": 240000,
+  "episodes": 53,
+  "seed": 621112026,
+  "training_steps": 24000,
+  "boundaries": [
+    {
+      "steps": 6000,
+      "checks": {
+        "exact": true,
+        "finite": true,
+        "changed": true,
+        "all_angles": true,
+        "force_cost_alignment": true,
+        "contact": true,
+        "effective": true,
+        "no_guards": true
+      },
+      "force_error_correlation": 0.8051364468611613,
+      "slide_controls": 3245,
+      "actor_change": 0.014601416885852814,
+      "max_applied_slope_difference": 0.2281141424957057,
+      "contact_fraction": 0.9958397534668721,
+      "total_epochs": 100,
+      "wall_s": 11.862514100001135,
+      "hard": []
+    },
+    {
+      "steps": 24000,
+      "checks": {
+        "exact": true,
+        "finite": true,
+        "changed": true,
+        "all_angles": true,
+        "force_cost_alignment": true,
+        "contact": true,
+        "effective": true,
+        "no_guards": true
+      },
+      "force_error_correlation": 0.8005423452142203,
+      "slide_controls": 13245,
+      "actor_change": 0.03366044908761978,
+      "max_applied_slope_difference": 0.2653049841900601,
+      "contact_fraction": 0.9965496413741034,
+      "total_epochs": 400,
+      "wall_s": 47.11434809999628,
+      "hard": []
+    }
+  ],
+  "wall_s": 47.12030919999961
+}

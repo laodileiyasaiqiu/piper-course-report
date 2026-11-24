@@ -1,0 +1,7 @@
+﻿protocol,method,cases,rework_mm,duration_s
+v61_flat_test,v6_schedule,16,6.53125,8.88
+v61_flat_test,v6_ppo24,16,6.59375,8.8325
+v61_flat_test,dual_fixed,16,6.75,9.145
+v61_flat_test,dual_bias,16,7.71875,10.025
+v61_flat_test,dual_PI,16,5.125,9.2375
+v61_flat_test,dual_trim,16,5.21875,9.355

@@ -1,0 +1,9 @@
+﻿field,value,meaning
+input,70,观测
+actor_1,64,策略隐藏层
+actor_2,64,策略隐藏层
+mean,1,动作均值
+critic_1,64,价值隐藏层
+critic_2,64,价值隐藏层
+value,1,状态价值
+log_std_init,-1.8,初始对数标准差

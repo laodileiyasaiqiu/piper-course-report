@@ -1,0 +1,46 @@
+{
+  "seed": 621112026,
+  "steps": [
+    6000,
+    24000
+  ],
+  "base": {
+    "method": "schedule",
+    "gain": 0.004,
+    "angle": 0.0,
+    "span": 12.0,
+    "slopes": [
+      -10,
+      10
+    ]
+  },
+  "params": {
+    "n_steps": 300,
+    "batch_size": 75,
+    "n_epochs": 5,
+    "learning_rate": 0.0003,
+    "gamma": 0.99,
+    "gae_lambda": 0.95,
+    "clip_range": 0.2,
+    "ent_coef": 0.0,
+    "max_grad_norm": 0.5,
+    "device": "cpu",
+    "policy_kwargs": {
+      "net_arch": {
+        "pi": [
+          64,
+          64
+        ],
+        "vf": [
+          64,
+          64
+        ]
+      },
+      "log_std_init": -1.8
+    }
+  },
+  "gate_sha256": "ce02e78cd6e6c39a914d85996461030bacb9d47719fcdf162980dd4ce5853688",
+  "split": "training tilts only",
+  "checkpoint_selection": "fixed milestones, final available",
+  "six_k_gate": "all training tilts, finite buffers and actor movement, positive public/true absolute force-error correlation, actual slope effect >0.01, sliding native contact >=90%, no guard and exact sample count. No independent test or extra seed."
+}

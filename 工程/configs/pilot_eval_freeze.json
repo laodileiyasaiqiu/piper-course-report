@@ -1,0 +1,57 @@
+{
+  "panel": {
+    "angles": [
+      -11,
+      -7,
+      7,
+      11
+    ],
+    "gaps_mm": [
+      1.95,
+      2.1
+    ]
+  },
+  "controllers": {
+    "strong": {
+      "method": "schedule",
+      "gain": 0.004,
+      "angle": 0.0,
+      "span": 12.0,
+      "slopes": [
+        -10,
+        10
+      ]
+    },
+    "online": {
+      "method": "online",
+      "gain": 0.008,
+      "angle": 0.0,
+      "span": 12.0
+    },
+    "schedule": {
+      "method": "schedule",
+      "gain": 0.004,
+      "angle": 0.0,
+      "span": 12.0,
+      "slopes": [
+        -10,
+        10
+      ]
+    },
+    "fixed": {
+      "method": "fixed",
+      "gain": 0.006,
+      "angle": 0,
+      "span": 1.0
+    }
+  },
+  "steps": [
+    6000,
+    24000
+  ],
+  "checkpoint_sha256": {
+    "6000": "41ddea30f0a1eff7b4b35100e839436557f35d5708bf9421c0b44166c625d22f",
+    "24000": "fe7ef59e250f7080b4e4426ac4b30bb3a0dc0a1d3d1aa22a3c275c652f6ccdad"
+  },
+  "distillation": "mean, 4 progress bins and sign of public slope x 4 bins, fitted on train carriers only. No checkpoint selection."
+}
