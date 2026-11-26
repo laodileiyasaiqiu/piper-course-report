@@ -1,4 +1,4 @@
-"""Regenerate quantitative figure CSVs using only archived data and Python 3.11+."""
+"""从原始评分数据离线复算空间分箱、方法均值、训练曲线及后续实验汇总。"""
 
 import csv
 import gzip
@@ -29,12 +29,12 @@ def compare_csv(name, rows):
     writer.writeheader()
     writer.writerows(rows)
     if buffer.getvalue().encode("utf-8-sig") != (RESULTS / name).read_bytes():
-        raise ValueError(f"Recomputed CSV differs: {name}")
+        raise ValueError(f"复算结果与汇总表不一致: {name}")
 
 
 def close(actual, expected):
     if not math.isclose(actual, float(expected), abs_tol=1e-9, rel_tol=0):
-        raise ValueError(f"Archived value {expected} differs from {actual}")
+        raise ValueError(f"数值不一致: 期望 {expected}，实算 {actual}")
 
 
 def development(data):
@@ -132,17 +132,17 @@ def development(data):
     compare_csv("dev_means.csv", means)
 
 
-def training(original):
-    path = original / "training"
+def training(data):
+    path = data / "training"
     updates = json.loads((path / "updates.json").read_bytes())
-    result = json.loads((path / "result.json").read_bytes())
+    result = json.loads((path / "summary.json").read_bytes())
     completed = json_rows(path / "episodes.jsonl")
-    summaries = json.loads((path / "returned_reward_summaries.json").read_bytes())
+    summaries = json.loads((path / "reward_summary.json").read_bytes())
     if [u["step"] for u in updates] != list(range(300, 24001, 300)):
-        raise ValueError("Training update positions differ")
+        raise ValueError("训练更新步数节点不匹配")
     boundaries = [(b["steps"], b["total_epochs"]) for b in result["boundaries"]]
     if boundaries != [(6000, 100), (24000, 400)]:
-        raise ValueError("Frozen epoch counts differ")
+        raise ValueError("训练检查点轮次统计不匹配")
     batches = [
         dict(step=u["step"], mean_returned_reward=reward, mean_buffer_reward=u["mean_reward"])
         for u, reward in zip(updates, summaries["batch_means"], strict=True)
@@ -151,9 +151,9 @@ def training(original):
     lengths = [e["ticks"] for e in completed]
     remaining = total - sum(lengths)
     if total != 24000 or len(lengths) != 53 or remaining != 278:
-        raise ValueError("Training episode ledger differs")
+        raise ValueError("训练回合步数统计不匹配")
     if [e["episode"] for e in completed] != list(range(53)):
-        raise ValueError("Unexpected episode order")
+        raise ValueError("训练回合序号不连续")
     episodes = [
         dict(
             episode=i,
@@ -209,13 +209,10 @@ def later(label, base, bins_name, episodes_name, panel):
 
 def verify_results():
     data = ROOT / "data"
-    original = data
     x, y = data / "later/v61", data / "later/v62"
-    development(original)
-    training(original)
+    development(data)
+    training(data)
     later("v61_flat_test", x, "test_bins.csv", "test_episodes.csv", "test")
     later("v62_flat_test", y, "bins.csv", "episodes.csv", "flat_test")
     later("v62_curve_dev", y, "bins.csv", "episodes.csv", "curve_dev")
-    print(
-        "Verified 72 V6 development episodes, 1728 bins, 80 training rollouts and separate later protocols."
-    )
+    print("复算核对通过：72 个开发回合（1,728 分箱）、80 批训练记录及 V6.1/V6.2 后续结果完全一致。")

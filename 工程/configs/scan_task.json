@@ -1,0 +1,23 @@
+{
+  "seed": 621112026,
+  "scan": {
+    "length_mm": 12,
+    "speed_mm_s": 3,
+    "slope_limit_deg": 15,
+    "tune_angles_deg": [
+      -12,
+      -6,
+      6,
+      12
+    ],
+    "tune_gap_mm": 1.85,
+    "dev_angles_deg": [
+      -10,
+      -8,
+      8,
+      10
+    ],
+    "dev_gap_mm": 2.15
+  },
+  "training_cap": 24000
+}

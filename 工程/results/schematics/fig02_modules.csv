@@ -1,9 +1,0 @@
-﻿id,name,signal
-sensor,公开测量,腕力与腕矩、TCP、关节
-policy,PPO 策略,70 维观测 → 一维残差 a
-schedule,传统斜率调度,倾角估计 → 基准斜率 b
-slope,有界斜率映射,合成前馈斜率 k
-control,力反馈与切向进给,斜率 × 目标进给进入法向指令
-ik,逆运动学与限幅,Mink 求解关节位置目标
-plant,PiPER 接触仿真,2 ms × 10 原生步
-score,离线质量评价,真法向力、实测轴速 → 重扫量

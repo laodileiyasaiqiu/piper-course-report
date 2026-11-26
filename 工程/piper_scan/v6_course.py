@@ -1,4 +1,4 @@
-"""冻结策略推理与历史回放逐拍对照。"""
+"""PPO 策略推理与典型工况闭环重放。"""
 
 import gzip
 import json
@@ -6,44 +6,35 @@ import json
 import numpy as np
 from stable_baselines3 import PPO
 
-from .course_surface_wipe import NATIVE_FIELDS
-from .files import ROOT, sha256, verify_manifest, write_json
-from .rollout import rollout
-from .train_v6_scan import residual_spec
-from .v6_contact import V6, Plate
+from .files import EVAL_CONFIG, ROOT, TASK_CONFIG, check_evaluation_weights, read_json, verify_record, write_json
 
 MODELS = ROOT / "models"
 METHODS = ("fixed", "online", "schedule", "ppo_24000")
-ARCHIVE_HASH = "3426aec94a7fdba0bfaedd61b1668955e7a3e282000fde35a963b23a9f4ea609"
-
-
-def read_json(path):
-    return json.loads(path.read_bytes())
+SEED = read_json(TASK_CONFIG)["seed"]
 
 
 def episodes(path):
-    return [json.loads(line) for line in (path / "episodes.jsonl").read_text().splitlines()]
+    return [json.loads(line) for line in (path / "episodes.jsonl").read_text(encoding="utf-8").splitlines()]
 
 
 def load_model(folder, steps):
-    if folder != MODELS and verify_manifest(folder)["errors"]:
-        raise ValueError("Unsealed model directory")
     path = folder / f"checkpoint_{steps}.zip"
+    check_evaluation_weights(folder, read_json(EVAL_CONFIG), [steps])
     net = PPO.load(path, device="cpu")
     if (
         net.num_timesteps != steps
         or net.action_space.shape != (1,)
         or net.observation_space.shape != (70,)
-        or net.seed != V6["seed"]
+        or net.seed != SEED
     ):
-        raise ValueError(f"Checkpoint does not implement the V6 interface: {path}")
+        raise ValueError(f"模型接口或步数不匹配: {path}")
     return net
 
 
 def predict(model, obs):
     values = np.asarray(obs, dtype=np.float32)
     if values.shape != (70,) or not np.all(np.isfinite(values)):
-        raise ValueError("Expected one finite 70D causal observation")
+        raise ValueError("观测向量须为 70 维有限浮点数")
     return model.predict(values, deterministic=True)[0]
 
 
@@ -52,9 +43,11 @@ def case_key(row):
 
 
 def verify_replay(directory, archive):
+    from .course_surface_wipe import NATIVE_FIELDS
+
     original = archive / "pilot_dev"
-    replay = episodes(directory)
-    keys = {case_key(r): r for r in replay}
+    replayed = episodes(directory)
+    keys = {case_key(r): r for r in replayed}
     matched = []
     with (
         gzip.open(original / "controls.jsonl.gz", "rt") as old_ctrl,
@@ -73,12 +66,12 @@ def verify_replay(directory, archive):
             if {k: v for k, v in new.items() if k != "episode"} != {
                 k: v for k, v in old.items() if k != "episode"
             }:
-                raise ValueError(f"Episode summary mismatch: {case_key(old)}")
+                raise ValueError(f"回合汇总不一致: {case_key(old)}")
             for _ in range(new["ticks"]):
                 a, b = json.loads(old_ctrl.readline()), json.loads(new_ctrl.readline())
                 del a["episode"], b["episode"]
                 if a != b:
-                    raise ValueError(f"Control mismatch: {case_key(old)}, tick {a['tick']}")
+                    raise ValueError(f"控制拍记录不一致: {case_key(old)}, tick {a['tick']}")
             expected = np.frombuffer(block, "<f8").reshape(old["native"], len(NATIVE_FIELDS))
             actual = np.frombuffer(new_native.read(size), "<f8").reshape(expected.shape)
             np.testing.assert_array_equal(expected[:, 1:], actual[:, 1:])
@@ -92,26 +85,26 @@ def verify_replay(directory, archive):
                     rework_mm=new["defect_mm"],
                 )
             )
-        if new_ctrl.readline() or new_native.read(1) or len(matched) != len(replay):
-            raise ValueError("Unexpected replay records")
+        if new_ctrl.readline() or new_native.read(1) or len(matched) != len(replayed):
+            raise ValueError("重放记录数量不匹配")
     return matched
 
 
-def replay(*, archive, output, record, full_panel=False):
-    frozen = read_json(archive / "pilot_eval_freeze.json")
+def replay(*, output, record, full_panel=False, archive=None, config_path=EVAL_CONFIG):
+    from .rollout import rollout
+    from .train_v6_scan import residual_spec
+    from .v6_contact import Plate
+
+    if archive is not None:
+        plan = read_json(ROOT / "configs/training_plan.json")
+        verify_record(archive / "pilot_dev", plan["pilot_dev_manifest"])
+    cfg = read_json(config_path)
     model = load_model(MODELS, 24000)
-    digest = sha256(MODELS / "checkpoint_24000.zip")
-    panel = frozen["panel"]
+    panel = cfg["panel"]
+    controllers = cfg["controllers"]
     angles = panel["angles"] if full_panel else [-7, 7]
     gaps = panel["gaps_mm"] if full_panel else [panel["gaps_mm"][0]]
-    settings = dict(
-        angles=angles,
-        gaps_mm=gaps,
-        controllers=frozen["controllers"],
-        methods=METHODS,
-        checkpoint_sha256=digest,
-        archive_manifest_sha256=ARCHIVE_HASH,
-    )
+    settings = dict(angles=angles, gaps_mm=gaps, controllers=controllers, methods=METHODS)
     fixture = Plate(angles[0])
     rec = record("evaluation", fixture, settings)
     try:
@@ -121,31 +114,28 @@ def replay(*, archive, output, record, full_panel=False):
             for gap in gaps:
                 for method in METHODS:
                     if method == "ppo_24000":
-                        spec = residual_spec(frozen["controllers"]["strong"], method)
+                        spec = residual_spec(controllers["strong"], method)
                         rollout(fixture, rec, spec, gap, lambda obs: predict(model, obs))
                     else:
-                        rollout(fixture, rec, frozen["controllers"][method], gap)
+                        rollout(fixture, rec, controllers[method], gap)
         rec.close("COMPLETE", dict(episodes=len(rec.episodes), training_steps=0))
     except Exception as exc:
         if not rec.control_file.closed:
             rec.close("ERROR", dict(error=repr(exc)))
         raise
-    if digest == frozen["checkpoint_sha256"]["24000"]:
-        matched = verify_replay(rec.path, archive)
-        write_json(
-            output / "replay.json",
-            dict(
-                matched=matched,
-                checkpoint_sha256=digest,
-                controls=rec.controls,
-                native=rec.natives,
-                training_steps=0,
-            ),
-        )
-    return dict(
+    summary = dict(
         result=str(rec.path),
         episodes=len(rec.episodes),
         controls=rec.controls,
         native=rec.natives,
-        archive_exact=digest == frozen["checkpoint_sha256"]["24000"],
     )
+    if archive is not None:
+        matched = verify_replay(rec.path, archive)
+        write_json(
+            output / "replay_check.json",
+            dict(matched=matched, controls=rec.controls, native=rec.natives),
+        )
+        summary["archive_matched"] = len(matched)
+    summary["archive_comparison"] = "matched" if archive is not None else "not_performed"
+    write_json(output / "replay_summary.json", summary)
+    return summary

@@ -51,7 +51,7 @@
   ],
   "checkpoint_sha256": {
     "6000": "41ddea30f0a1eff7b4b35100e839436557f35d5708bf9421c0b44166c625d22f",
-    "24000": "fe7ef59e250f7080b4e4426ac4b30bb3a0dc0a1d3d1aa22a3c275c652f6ccdad"
-  },
-  "distillation": "mean, 4 progress bins and sign of public slope x 4 bins, fitted on train carriers only. No checkpoint selection."
+    "24000": "fe7ef59e250f7080b4e4426ac4b30bb3a0dc0a1d3d1aa22a3c275c652f6ccdad",
+    "0": "9a9f0783272e14ac2b0991475fbe516ea6359e810b5c5df06785e633b453071d"
+  }
 }

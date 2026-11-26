@@ -27,34 +27,6 @@ class CollisionChecker:
                     first.append(i)
                     second.append(j)
         self.first, self.second = np.array(first, dtype=int), np.array(second, dtype=int)
-        self.policy = {
-            "allowed_adjacent_body_pairs": config["allowed_adjacent_body_pairs"],
-            "static_mount": ["base_link", "world/floor"],
-            "finger_contact": "only shallow nominal touching",
-            "official_masks": [
-                {
-                    "geom": i,
-                    "name": model.geom(i).name,
-                    "body": self.names[model.geom_bodyid[i]],
-                    "type": mujoco.mjtGeom(int(model.geom_type[i])).name,
-                    "contype": int(model.geom_contype[i]),
-                    "conaffinity": int(model.geom_conaffinity[i]),
-                }
-                for i in range(model.ngeom)
-            ],
-            "official_exclusions": [
-                [self.names[int(s) >> 16], self.names[int(s) & 65535]]
-                for s in model.exclude_signature
-            ],
-            "explicit_contact_pairs": [
-                [int(model.pair_geom1[i]), int(model.pair_geom2[i])] for i in range(model.npair)
-            ],
-            "disableflags": int(model.opt.disableflags),
-            "enableflags": int(model.opt.enableflags),
-            "independent_pairs": len(first),
-            "independent_geometry_queries": "original visual convex hulls plus original collision primitives; no added robot proxy geoms",
-            "adjacency_limitation": "Listed connected-body pairs are allowed connection envelopes, as in the original parent filter; internal adjacent-link deformation is not assessed.",
-        }
 
     def classify(self, i, j, distance):
         m = self.model

@@ -1,4 +1,4 @@
-"""Causal 50 Hz force/velocity control on the instrumented PiPER workpiece."""
+"""PiPER 50 Hz 接触扫描五阶段状态机与通用力/速度底层环境。"""
 
 from collections import deque
 

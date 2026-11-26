@@ -1,0 +1,21 @@
+collision:
+  joint_limit_tolerance_rad_or_m: 1.0e-05
+  numerical_touch_tolerance_m: 1.0e-06
+  query_distance_m: 0.05
+  allowed_adjacent_body_pairs:
+  - - base_link
+    - link1
+  - - link1
+    - link2
+  - - link2
+    - link3
+  - - link3
+    - link4
+  - - link4
+    - link5
+  - - link5
+    - link6
+  - - link6
+    - link7
+  - - link6
+    - link8

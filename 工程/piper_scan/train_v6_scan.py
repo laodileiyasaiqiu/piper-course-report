@@ -1,6 +1,5 @@
-"""A single exact-budget on-policy pilot on the contour-slope parameter."""
+"""单随机种子 6k/24k PPO 一维有界斜率残差训练。"""
 
-import json
 import platform
 import time
 
@@ -10,7 +9,7 @@ import torch
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 
-from .files import sha256, verify_manifest, write_json
+from .files import EVAL_CONFIG, check_training_admission, read_json, write_json
 from .ppo_params import PARAMS
 from .rollout import rollout
 from .v6_contact import CAP, V6, Plate, Scan
@@ -21,7 +20,7 @@ def residual_spec(base, name="ppo"):
 
 
 class MultiScan(gym.Env):
-    """重置时按块重排训练倾角，并在滑动阶段收集门控诊断量。"""
+    """每四回合对训练倾角随机置换，并在滑动阶段统计策略斜率变化与力误差相关性。"""
 
     def __init__(self, rec, fixtures, base):
         self.rec, self.fixtures, self.base = rec, fixtures, base
@@ -65,7 +64,7 @@ class MultiScan(gym.Env):
 
 
 class Monitor(BaseCallback):
-    """逐拍记录动作、奖励和接触状态，逐采样批检查优势与回报的有限性。"""
+    """记录每拍动作、奖励与接触占比，并在每次采样批末检查缓冲区数值有限性。"""
 
     def __init__(self):
         super().__init__()
@@ -112,15 +111,14 @@ class Monitor(BaseCallback):
         )
 
 
-def train(*, inputs, output, record):
-    gate = json.loads((inputs / "matched_gate.json").read_text())
-    base = json.loads((inputs / "strong_freeze.json").read_text())["strong"]
-    if not gate["allow_ppo"] or verify_manifest(inputs / "scan_matched")["errors"]:
-        raise RuntimeError("Pilot not eligible")
+def train(*, archive, output, record, config_path=EVAL_CONFIG):
+    base = read_json(config_path)["controllers"]["strong"]
+    check_training_admission(archive, base, V6["seed"], PARAMS)
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     fixtures = {a: Plate(a) for a in V6["scan"]["tune_angles_deg"]}
-    # Separate verified zero-residual episode, outside the optimization count.
+
+    # 训练前在 -12°、1.85 mm 上检验零残差轨迹与纯传统基线完全一致
     z = record("zero_check", fixtures[-12], dict(base=base, training_steps=0))
     r0 = rollout(fixtures[-12], z, base, 1.85)
     r1 = rollout(
@@ -139,28 +137,16 @@ def train(*, inputs, output, record):
     )
     z.close("COMPLETE", dict(equivalent=equivalent, episodes=2))
     if not equivalent:
-        raise RuntimeError("Zero residual identity")
+        raise RuntimeError("零残差校验未通过：零动作输出与传统基线不一致")
+
     write_json(
-        output / "training_freeze.json",
-        dict(
-            seed=V6["seed"],
-            steps=[6000, 24000],
-            base=base,
-            params=PARAMS,
-            gate_sha256=sha256(inputs / "matched_gate.json"),
-            split="training tilts only",
-            checkpoint_selection="fixed milestones, final available",
-            six_k_gate="all training tilts, finite buffers and actor movement, positive public/true absolute force-error correlation, actual slope effect >0.01, sliding native contact >=90%, no guard and exact sample count. No independent test or extra seed.",
-        ),
+        output / "train_config.json",
+        dict(seed=V6["seed"], steps=[6000, 24000], base=base, params=PARAMS),
     )
     rec = record(
         "training",
         fixtures[-12],
-        dict(
-            plan=sha256(output / "training_freeze.json"),
-            torch=torch.__version__,
-            cpu=platform.processor(),
-        ),
+        dict(seed=V6["seed"], torch=torch.__version__, cpu=platform.processor()),
     )
     env = MultiScan(rec, fixtures, base)
     policy = PPO("MlpPolicy", env, seed=V6["seed"], verbose=0, **PARAMS)

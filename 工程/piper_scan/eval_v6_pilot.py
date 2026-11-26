@@ -1,13 +1,12 @@
-"""Frozen finite checkpoint evaluations and training-only distillation of the learned correction."""
+"""九种控制方法在八个开发工况上的确定性配对评价与简化残差拟合对照。"""
 
-import json
 import time
 
 import numpy as np
 import torch
 from stable_baselines3 import PPO
 
-from .files import sha256, verify_manifest, write_json
+from .files import EVAL_CONFIG, check_evaluation_weights, read_json
 from .rollout import rollout, spec
 from .train_v6_scan import residual_spec
 from .v6_contact import V6, Plate
@@ -17,34 +16,18 @@ def zone(obs):
     return int(np.clip(np.floor(4 * obs[49]), 0, 3))
 
 
-def evaluate(*, output, record):
-    tr = output / "training"
-    result = json.loads((tr / "result.json").read_text())
-    if verify_manifest(tr)["errors"] or result["status"] not in ("COMPLETE", "STOP"):
-        raise ValueError("Unsealed checkpoint or incomplete training")
-    # Never use a safety-stopped policy for fresh rollouts.
-    if result["boundaries"][-1]["hard"]:
-        raise RuntimeError(
-            "Safety termination: analyze the sealed trace before further rollouts"
-        )
-    torch.set_num_threads(1)
-    steps = [r["steps"] for r in result["boundaries"] if r["steps"] > 0]
-    models = {s: PPO.load(tr / f"checkpoint_{s}.zip", device="cpu") for s in steps}
-    winners = json.loads((output / "strong_freeze.json").read_text())
+def evaluate(*, models_dir, output, record, config_path=EVAL_CONFIG):
+    cfg = read_json(config_path)
+    steps = cfg["steps"]
+    winners = cfg["controllers"]
     base = winners["strong"]
-    testing = json.loads((output / "strong_tune_plan.json").read_text())[
-        "paired_pilot_development"
-    ]
-    write_json(
-        output / "pilot_eval_freeze.json",
-        dict(
-            panel=testing,
-            controllers=winners,
-            steps=steps,
-            checkpoint_sha256={str(s): sha256(tr / f"checkpoint_{s}.zip") for s in steps},
-            distillation="mean, 4 progress bins and sign of public slope x 4 bins, fitted on train carriers only. No checkpoint selection.",
-        ),
-    )
+    testing = cfg["panel"]
+
+    check_evaluation_weights(models_dir, cfg, steps)
+    torch.set_num_threads(1)
+    models = {s: PPO.load(models_dir / f"checkpoint_{s}.zip", device="cpu") for s in steps}
+
+    # 仅在训练倾角上采集策略动作，用于构造常量/进度/符号+进度三种简化残差对照
     angles = V6["scan"]["tune_angles_deg"]
     f = Plate(angles[0])
     samples = []
@@ -82,6 +65,7 @@ def evaluate(*, output, record):
     except Exception as exc:
         rec.close("ERROR", dict(error=repr(exc)))
         raise
+
     methods = {}
     for name in ("fixed", "online", "schedule", "strong"):
         s = winners[name]
@@ -99,15 +83,12 @@ def evaluate(*, output, record):
         ("sign_progress", lambda o: [smeans[int(o[66] >= 0)][zone(o)]]),
     ):
         methods[label] = (residual_spec(base, label), action)
+
     f = Plate(testing["angles"][0])
     rec = record(
         "pilot_dev",
         f,
-        dict(
-            methods={k: v[0] for k, v in methods.items()},
-            cases=testing,
-            distill_sha256=sha256(output / "distill" / "ARTIFACT_MANIFEST.sha256"),
-        ),
+        dict(methods={k: v[0] for k, v in methods.items()}, cases=testing),
     )
     begin = time.perf_counter()
     try:

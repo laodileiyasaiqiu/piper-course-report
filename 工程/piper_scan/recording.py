@@ -1,4 +1,4 @@
-"""记录新运行的控制拍、原生步与回合统计。"""
+"""记录仿真运行的控制拍、原生子步与回合汇总数据。"""
 
 import gzip
 import json
@@ -10,7 +10,7 @@ from importlib.metadata import version
 import numpy as np
 
 from .course_surface_wipe import NATIVE_FIELDS
-from .files import CONFIG, ROOT, encode, sha256, write_json
+from .files import CONFIG, encode, write_json
 
 
 class Record:
@@ -37,8 +37,6 @@ class Record:
                     "daqp",
                 )
             },
-            lock_sha256=sha256(ROOT / "uv.lock"),
-            config_sha256=sha256(CONFIG),
             settings=settings,
         )
         (self.path / "config.json").write_bytes(CONFIG.read_bytes())
@@ -51,10 +49,9 @@ class Record:
                 geom_names=["wipe_ball", "reach_obstacle"],
                 native_fields=NATIVE_FIELDS,
                 native_dtype="little-endian float64, row-major, gzip",
-                sensor_frame="site axes, raw native Fx..Mz; public control wrench is tare minus raw in world axes",
             ),
         )
-        write_json(self.path / "run_manifest.json", dict(self.meta, status="RUNNING"))
+        write_json(self.path / "run_info.json", dict(self.meta, status="RUNNING"))
         self.native_file = gzip.GzipFile(
             filename=self.path / "native.f64.gz", mode="wb", compresslevel=1, mtime=0
         )
@@ -67,7 +64,7 @@ class Record:
     def native(self, rows):
         matrix = np.asarray(rows, dtype="<f8")
         if matrix.shape[1] != len(NATIVE_FIELDS):
-            raise ValueError("Native telemetry width differs from header")
+            raise ValueError("原生步遥测列数与字段定义不一致")
         self.native_file.write(matrix.tobytes())
         self.natives += len(rows)
 
@@ -94,7 +91,7 @@ class Record:
                 **details,
             ),
         )
-        tmp = self.path / "manifest.tmp"
+        tmp = self.path / "run_info.tmp"
         write_json(
             tmp,
             dict(
@@ -104,8 +101,4 @@ class Record:
                 native_steps=self.natives,
             ),
         )
-        tmp.replace(self.path / "run_manifest.json")
-        entries = [
-            f"{sha256(p)}  {p.name}\n" for p in sorted(self.path.iterdir()) if p.is_file()
-        ]
-        (self.path / "ARTIFACT_MANIFEST.sha256").write_text("".join(entries), encoding="utf-8")
+        tmp.replace(self.path / "run_info.json")

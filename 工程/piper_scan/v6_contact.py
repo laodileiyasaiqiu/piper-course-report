@@ -8,11 +8,10 @@ import mujoco as mj
 import numpy as np
 
 from .course_surface_wipe import Fixture
-from .files import ROOT
+from .files import TASK_CONFIG
 from .surface_wipe_env import DT, WipeEnv
 
-PROTOCOL = ROOT / "configs/course_contact_v6.json"
-V6 = json.loads(PROTOCOL.read_text())
+V6 = json.loads(TASK_CONFIG.read_text(encoding="utf-8"))
 SCAN = V6["scan"]
 CAP = np.tan(np.deg2rad(SCAN["slope_limit_deg"]))
 
