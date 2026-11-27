@@ -1,0 +1,20 @@
+{
+  "strong": {
+    "b": 0.8,
+    "kp": 0.7,
+    "ki": 0.6,
+    "bias_by_sign": null
+  },
+  "strong_name": "base_5",
+  "fixed": {
+    "b": 0.95,
+    "kp": 0.0,
+    "ki": 0.0,
+    "bias_by_sign": null
+  },
+  "fixed_name": "base_1",
+  "source_manifests": [
+    "24eb87d0f43b19aee45284b842270f954a794872054a7931767e66f2319fd39a",
+    "338f751acfe234ca00516ccfb67e529aa64e5a1aea2d5437f37e8f69921bb783"
+  ]
+}

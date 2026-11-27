@@ -1,0 +1,62 @@
+{
+  "parent": "8029aceecfc2aa712af80a95b63d4879436e5e9b",
+  "v61_test_manifest": "95c0c310cf4a82b1a79f58c22d3b0efbdf32c6448e4ba6dc336b730dfedcccde",
+  "physics": "Same V6 flat plate, origin, geometry, contact pair, gripper, friction, 50 Hz controller, 2 ms native step, 6 N/0.8 mm guards, joint caps, normal offset [-9,3]mm. No fixture translation or changed material.",
+  "roi": "World rail x=[0,12)mm, 24 fixed half-mm bins. Target 3mm/s along scan axis and 1N true normal. Use every slide sample inside plus loaded exit samples inside (native touch and wrist >=0.15N), never fold outside motion into end bins. Empty bin fails. Require measured start <=0.20mm and end >=11.80mm; if outside tolerance charge the corresponding edge bin. Per bin mean abs true force error <=0.15N and mean signed speed within 3+/-0.75mm/s. Stop, timeout, failed release => 12mm. Require complete coverage and original slide contact fraction/gap for mechanical success. Separately report time, outside contact, loaded withdrawal inside, unscored margin distance, peak load and quality-perfect strips.",
+  "factors": {
+    "entry": "Start 5.5mm before the fixed ROI, establish contact and accelerate by a half-cosine velocity ramp over 0.60s, then retain original speed loop. No other changes to in-region gains. With entry disabled start from nominal zero as V6.1.",
+    "exit": "Keep normal scan and feed active until measured x>=12.20mm, plan cap 14.50mm, unchanged internal lead limit 3mm. Then unload and brake the effective Cartesian reference via C1 Hermite return to rail x=12.65mm in original 45 ticks. Positive normal clearance command capped at +3mm; retain old exit-load check. With exit disabled keep original plan stop at 12mm and 0.20mm tracking tolerance."
+  },
+  "development": {
+    "angles": [
+      -10.25,
+      -6.75,
+      6.75,
+      10.25
+    ],
+    "gaps_mm": [
+      1.875,
+      2.125
+    ]
+  },
+  "test": {
+    "angles": [
+      -11.75,
+      -9.25,
+      -7.25,
+      -5.75,
+      5.75,
+      7.25,
+      9.25,
+      11.75
+    ],
+    "gaps_mm": [
+      1.8,
+      2.15
+    ]
+  },
+  "methods": [
+    "base",
+    "entry",
+    "exit",
+    "both"
+  ],
+  "strong": {
+    "b": 0.8,
+    "kp": 0.7,
+    "ki": 0.6,
+    "bias_by_sign": null
+  },
+  "selection": "Development factorial only. Rank mechanical qualification count, then mean ROI rework; if within 0.5mm (one bin) of best pick shortest complete mean cycle among those within tolerance, then force RMSE. Report all four in both splits. Meaningful planning improvement >=1mm average at equal safety, paired confirmation at both gap values. A run-in/out changes the trajectory task; V6.1 scores are historical only.",
+  "cal_angles": [
+    -10,
+    -6,
+    6,
+    10
+  ],
+  "cal_gap_mm": 2.0,
+  "train": {
+    "status": "No new flat-scan RL. Literature-to-curve feasibility only; new SAC training requires scientific review of scheme and budget."
+  },
+  "test_protocol": "Predeclare test now; open once after development planner selection and competitor freeze. Compare all four entry/exit trajectories at same V6.1 PI plus selected trajectory with constant feeds 0.80 and 1.00; these ablations isolate traditional feedback. No new RL. No test-based tuning or change of ROI."
+}

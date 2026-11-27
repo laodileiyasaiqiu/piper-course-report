@@ -41,5 +41,10 @@
     }
   },
   "scan_matched_manifest": "1520cb42ce26d97f9a9c14032567951428f842435aa0aff46c299c47be8a6d71",
-  "pilot_dev_manifest": "0cbeb3fb1fe193f0f6ea50333a31ea4333754ef8e2ac12e03e6a30bbc2717cea"
+  "pilot_dev_manifest": "0cbeb3fb1fe193f0f6ea50333a31ea4333754ef8e2ac12e03e6a30bbc2717cea",
+  "scan_matched_summary_sha256": {
+    "config.json": "4bab71b3b08188a7cd4f01722f39d2e66943e14f6601f8af5f3a80bbc61ced3a",
+    "episodes.jsonl": "987d09f481cfc49cbd163a045bed81585aa255cb5a74ea74a2f7bce76da925e2",
+    "result.json": "e6064638fcc6c873e5c661028b0a65f24beb8c0812d6ec1c85cfc4f3686e230c"
+  }
 }

@@ -111,7 +111,7 @@ class Monitor(BaseCallback):
         )
 
 
-def train(*, archive, output, record, config_path=EVAL_CONFIG):
+def train(*, output, record, archive=None, config_path=EVAL_CONFIG):
     base = read_json(config_path)["controllers"]["strong"]
     check_training_admission(archive, base, V6["seed"], PARAMS)
     torch.set_num_threads(1)

@@ -1,0 +1,108 @@
+{
+  "winner": "both",
+  "ranks": {
+    "base": {
+      "n": 8,
+      "mm": 5.25,
+      "sec": 9.227500000000001,
+      "force": 0.16572240341822558
+    },
+    "entry": {
+      "n": 8,
+      "mm": 1.0,
+      "sec": 11.370000000000001,
+      "force": 0.07833815292260272
+    },
+    "exit": {
+      "n": 8,
+      "mm": 4.25,
+      "sec": 8.75,
+      "force": 0.1618412325259245
+    },
+    "both": {
+      "n": 8,
+      "mm": 0.0,
+      "sec": 10.912500000000001,
+      "force": 0.037404839930461196
+    }
+  },
+  "panel": [
+    [
+      "base",
+      "base",
+      {
+        "b": 0.8,
+        "kp": 0.7,
+        "ki": 0.6,
+        "bias_by_sign": null
+      }
+    ],
+    [
+      "entry",
+      "entry",
+      {
+        "b": 0.8,
+        "kp": 0.7,
+        "ki": 0.6,
+        "bias_by_sign": null
+      }
+    ],
+    [
+      "exit",
+      "exit",
+      {
+        "b": 0.8,
+        "kp": 0.7,
+        "ki": 0.6,
+        "bias_by_sign": null
+      }
+    ],
+    [
+      "both",
+      "both",
+      {
+        "b": 0.8,
+        "kp": 0.7,
+        "ki": 0.6,
+        "bias_by_sign": null
+      }
+    ],
+    [
+      "selected_fixed_0.8",
+      "both",
+      {
+        "b": 0.8,
+        "kp": 0.0,
+        "ki": 0.0,
+        "bias_by_sign": null
+      }
+    ],
+    [
+      "selected_fixed_1.0",
+      "both",
+      {
+        "b": 1.0,
+        "kp": 0.0,
+        "ki": 0.0,
+        "bias_by_sign": null
+      }
+    ]
+  ],
+  "test": {
+    "angles": [
+      -11.75,
+      -9.25,
+      -7.25,
+      -5.75,
+      5.75,
+      7.25,
+      9.25,
+      11.75
+    ],
+    "gaps_mm": [
+      1.8,
+      2.15
+    ]
+  },
+  "development_sha256": "2552e85f338013461fa9ef6fa570d62ec55a5ada6a69712ec4e028a371791c89"
+}

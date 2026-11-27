@@ -66,13 +66,41 @@ def check_training_admission(archive, base, seed, ppo_params):
     ordered = sorted(gate["cells"], key=lambda cell: cell["angle"])
     if [cell["angle"] for cell in ordered] != [-10, -8, 8, 10]:
         raise ValueError("训练准入的四个诊断工况不完整")
-    gaps = [cell["strong_mm"] - cell["matched_best_observed_mm"] for cell in ordered]
+    summary = ROOT / "data/training/scan_matched"
+    for name, expected in plan["scan_matched_summary_sha256"].items():
+        if file_hash(summary / name) != expected:
+            raise ValueError(f"训练前的诊断记录不匹配：{name}")
+    if (summary / "config.json").read_bytes() != CONFIG.read_bytes():
+        raise ValueError("当前仿真平台参数与历史诊断使用的配置不同")
+    result = read_json(summary / "result.json")
+    rows = [
+        json.loads(line)
+        for line in (summary / "episodes.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    expected_cases = {(c["angle"], m) for c in ordered for m in ("fixed", "oracle")}
+    if (
+        result["status"] != "COMPLETE"
+        or len(rows) != result["episodes"]
+        or len(rows) != len(expected_cases)
+        or {(r["angle_deg"], r["method"]) for r in rows} != expected_cases
+        or sum(r["ticks"] for r in rows) != result["control_records"]
+        or sum(r["native"] for r in rows) != result["native_steps"]
+    ):
+        raise ValueError("历史诊断回合或计数不完整")
+    gaps = []
+    for cell in ordered:
+        costs = [
+            r["defect_mm"] for r in rows if r["angle_deg"] == cell["angle"] and r["success"]
+        ]
+        best = min(cell["best_observed_mm"], *costs) if costs else cell["best_observed_mm"]
+        gaps.append(cell["strong_mm"] - best)
     floor = gate["floor_mm"]
     headroom = sum(gaps) / len(gaps) >= floor or min(gaps[:2]) >= floor or min(gaps[2:]) >= floor
     if not (headroom and gaps == gate["matched_headroom_mm"] and gate["allow_ppo"]
             and all(gate["gates"][k] for k in ("qualified", "observable", "state_value", "headroom"))):
         raise ValueError("历史匹配诊断未满足训练准入条件")
-    verify_record(archive / "scan_matched", plan["scan_matched_manifest"])
+    if archive is not None:
+        verify_record(archive / "scan_matched", plan["scan_matched_manifest"])
 
 
 def check_evaluation_weights(models_dir, cfg, steps):

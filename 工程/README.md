@@ -1,8 +1,8 @@
-# PiPER 接触扫描控制工程说明
+# PiPER 接触扫描的运行方法
 
-本目录包含 PiPER 六轴机械臂未知倾角平板接触扫描的仿真环境、传统混合控制器、PPO 残差训练/评价脚本、已训练权重以及对应实验数据。
+想核对报告里的数值，先运行 `main.py score`。它读取已有数据，几秒内可以看到复算结果。安装仿真依赖后，还可以用保存的 PPO 权重做单步推理或重新运行平板实验。
 
-## 目录与核心模块
+## 从哪里看实现
 
 | 路径 | 主要功能 |
 |---|---|
@@ -20,25 +20,25 @@
 | `models/` | 已保存的初始及 6,000 / 24,000 步 PPO 权重（`checkpoint_{0,6000,24000}.zip`） |
 | `data/`、`results/` | 实验原始评分记录、示例观测、训练统计及图表汇总 CSV |
 
-## 常用命令
+## 运行
 
 以下命令均在 `工程/` 目录下运行。
 
-### 1. 离线复算成绩（无需安装仿真依赖）
+### 复算已有结果
 
 ```powershell
 python -B main.py score
 ```
 
-### 2. 安装仿真与训练环境
+### 安装仿真依赖
 
-实验运行于 Windows x64 + Python 3.11.15（主要依赖为 MuJoCo 3.17.0、Mink 1.4.0、Gymnasium 1.4.0、Stable-Baselines3 2.9.2、PyTorch 2.15.0+cpu，锁定版本见 `uv.lock`）：
+原实验在 Windows x64、Python 3.11.15 下运行，使用 MuJoCo 3.17.0、Mink 1.4.0、Gymnasium 1.4.0、Stable-Baselines3 2.9.2 以及 PyTorch 2.15.0 的 CPU 构建（版本字符串为 `2.15.0+cpu`）。`uv.lock` 中的 `torch==2.15.0` 来自 PyPI，安装命令按锁文件解析当前平台的发行包。训练和推理代码显式使用 CPU。
 
 ```powershell
 uv sync --locked --no-install-project --no-dev --python 3.11.15
 ```
 
-### 3. 模型检查与单步推理
+### 检查模型和试算一个动作
 
 ```powershell
 .\.venv\Scripts\python.exe -B main.py check-model
@@ -48,9 +48,9 @@ uv sync --locked --no-install-project --no-dev --python 3.11.15
 
 `predict` 也可传入 `--checkpoint 0` 或 `--observation 文件.json`（含 70 个有限数值的 JSON 数组）。
 
-### 4. 重新运行仿真评价或训练
+### 运行新的仿真实验
 
-以下指令会启动 MuJoCo 仿真，结果输出至 `runs/<run-name>/`（目录须不存在）：
+给每次运行起一个新名字，程序会在 `runs/<run-name>/` 下写入结果。这几条命令都会启动 MuJoCo 仿真。
 
 ```powershell
 # 九种方法 × 八个开发工况配对评价
@@ -59,16 +59,19 @@ uv sync --locked --no-install-project --no-dev --python 3.11.15
 # 代表性工况（默认 ±7°；加 --full-panel 跑全部 8 工况）四法闭环仿真
 .\.venv\Scripts\python.exe -B main.py replay --run-name replay_01
 
-# 单随机种子 6k/24k PPO 训练（替换为实际存在的完整归档路径）
-$archive = "D:/path/to/pilot-001"
-.\.venv\Scripts\python.exe -B main.py train --run-name train_01 --archive $archive
+# 按原设置训练至 6k 和 24k
+.\.venv\Scripts\python.exe -B main.py train --run-name train_01
 ```
 
-### 5. 何时需要完整历史归档
+### 与旧轨迹比较
 
-离线评分、单拍推理、模型静态检查和九法开发评价的输入均在包内。训练入口先校对原匹配诊断的四格改善余量、既定基线、种子与 PPO 参数；若要启动新的训练，还须通过 `--archive` 提供含 `scan_matched` 原始记录的 `pilot-001` 目录。开发评价会核对两个检查点的身份及历史训练边界。
+直接运行 `train` 会先读 `data/training/scan_matched/` 中的历史诊断记录，核对四个工况、基线参数、种子和 PPO 参数。手头有完整归档时，可加 `--archive` 指向含 `scan_matched` 的 `pilot-001`，再核验完整记录。开发评价会检查两个权重及其对应的训练记录。
 
-`replay` 默认运行一组新的闭环仿真，并在输出中标明未作历史对比。要重做原实验的轨迹对照，请另传 `--archive` 指向含完整 `pilot_dev` 记录的 `pilot-001` 目录。程序依次核对回合摘要、控制拍和原生步，全部匹配后才记录对照通过。报告的 3,581 个控制拍与 35,810 个原生步是此前归档实验的结果。
+`replay` 默认生成新的闭环轨迹。若要对照历史轨迹，加 `--archive` 并指向含完整 `pilot_dev` 的 `pilot-001`。程序比较回合摘要、控制拍和仿真子步，全部相符后才记为匹配。报告里列出的 3,581 个控制拍与 35,810 个仿真子步来自此前的比较。
+
+## 后续实验
+
+[后续实验说明](后续实验/README.md) 列出了双通道 PI、平板进出段规划和曲面跟踪的实现与运行参数。数据仍由 `score` 按原设置复算。
 
 ## 模型致谢
 

@@ -37,7 +37,7 @@ def parse_args():
         cmd = commands.add_parser(task, help=description)
         cmd.add_argument("--run-name", required=True, help="输出目录名（保存在 runs/ 下）")
         if task == "train":
-            cmd.add_argument("--archive", type=Path, required=True, help="含原 scan_matched 记录的 pilot-001 完整归档目录")
+            cmd.add_argument("--archive", type=Path, help="另行校验 pilot-001 中的完整诊断记录")
         if task == "replay":
             cmd.add_argument("--full-panel", action="store_true", help="运行全部 8 个工况（默认 ±7° 两工况）")
             cmd.add_argument("--archive", type=Path, help="可选，历史完整轨迹目录，提供时逐拍比对")

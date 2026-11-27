@@ -105,7 +105,7 @@ def plot_geometry():
         (3, "J3", (4, -9)),
         (4, "J4/J5", (-22, 5)),
         (6, "J6", (3, 3)),
-        (7, "TCP", (-4, -12)),
+        (7, "TCP", (-19, -12)),
     ]:
         a.annotate(txt, (x[k], z[k]), xytext=off, textcoords="offset points", fontsize=9)
     a.set(
