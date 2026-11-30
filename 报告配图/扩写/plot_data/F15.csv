@@ -1,0 +1,10 @@
+﻿method,good,force,speed,both,empty
+fixed,58,18,48,68,0
+online,84,10,59,39,0
+schedule,88,23,41,40,0
+oracle,88,28,48,28,0
+ppo_6000,89,20,42,41,0
+ppo_24000,85,25,38,44,0
+constant,85,27,40,40,0
+progress,84,28,40,40,0
+sign_progress,86,24,40,42,0

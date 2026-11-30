@@ -1,0 +1,86 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="drawio">
+  <diagram name="阶段切换与回合结束" id="阶段切换与回合结束">
+    <mxGraphModel page="1" pageWidth="860" pageHeight="331" background="#FFFFFF" grid="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="bound0" value="" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=none;locked=1;">
+          <mxGeometry x="0" y="0" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="bound1" value="" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=none;locked=1;">
+          <mxGeometry x="859" y="330" width="1" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="settle" value="稳定&lt;br&gt;35 拍" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FFFFFF;">
+          <mxGeometry x="15" y="24" width="145" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="approach" value="接近&lt;br&gt;40 拍" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FFFFFF;">
+          <mxGeometry x="185" y="24" width="145" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="establish" value="建立接触&lt;br&gt;80 拍" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FFFFFF;">
+          <mxGeometry x="355" y="24" width="145" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="slide" value="滑动扫描&lt;br&gt;12 mm" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FFFFFF;">
+          <mxGeometry x="525" y="24" width="145" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="exit" value="卸载退出&lt;br&gt;45 拍" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FFFFFF;">
+          <mxGeometry x="695" y="24" width="145" height="63" as="geometry" />
+        </mxCell>
+        <mxCell id="settle_approach" edge="1" parent="1" source="settle" target="approach" style="edgeStyle=none;rounded=0;endArrow=block;endSize=8;strokeWidth=1.65;strokeColor=#253A47;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="approach_establish" edge="1" parent="1" source="approach" target="establish" style="edgeStyle=none;rounded=0;endArrow=block;endSize=8;strokeWidth=1.65;strokeColor=#253A47;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="establish_slide" edge="1" parent="1" source="establish" target="slide" style="edgeStyle=none;rounded=0;endArrow=block;endSize=8;strokeWidth=1.65;strokeColor=#253A47;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="slide_exit" edge="1" parent="1" source="slide" target="exit" style="edgeStyle=none;rounded=0;endArrow=block;endSize=8;strokeWidth=1.65;strokeColor=#253A47;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="rule" value="滑动结束：参考到达终点，且实际进度满足 0.20 mm 容差。" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;text;strokeColor=none;fillColor=none;fontSize=18;">
+          <mxGeometry x="14" y="99" width="662" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="complete" value="卸载力低于 0.15 N&lt;br&gt;正常结束，奖励 +10" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#F1F6F4;">
+          <mxGeometry x="610" y="155" width="234" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="exit_complete" edge="1" parent="1" source="exit" target="complete" style="edgeStyle=none;rounded=0;endArrow=block;endSize=8;strokeWidth=1.65;strokeColor=#253A47;exitX=0.5;exitY=1;entryX=0.7;entryY=0;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="767.5" y="117" />
+              <mxPoint x="773.8" y="117" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="any" value="每拍执行后&lt;br&gt;检查保护与时长" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FFFFFF;">
+          <mxGeometry x="20" y="187" width="191" height="67" as="geometry" />
+        </mxCell>
+        <mxCell id="guard" value="保护停机或卸载失败&lt;br&gt;terminated，奖励扣 30" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FBF6EF;">
+          <mxGeometry x="291" y="153" width="265" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="timeout" value="未结束且累计达到 1,100 拍&lt;br&gt;truncated，奖励扣 30" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;strokeColor=#253A47;fillColor=#FBF6EF;">
+          <mxGeometry x="291" y="243" width="306" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="any_guard" edge="1" parent="1" source="any" target="guard" style="edgeStyle=none;rounded=0;endArrow=block;endSize=8;strokeWidth=1.65;strokeColor=#935329;dashed=1;exitX=1;exitY=0.27;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="244" y="205" />
+              <mxPoint x="244" y="185.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="any_timeout" edge="1" parent="1" source="any" target="timeout" style="edgeStyle=none;rounded=0;endArrow=block;endSize=8;strokeWidth=1.65;strokeColor=#935329;dashed=1;exitX=1;exitY=0.73;entryX=0;entryY=0.5;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="244" y="236" />
+              <mxPoint x="244" y="275.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="normal" value="正常退出返回 terminated。" parent="1" vertex="1" style="html=1;whiteSpace=wrap;fontFamily=SimSun;fontSize=20;fontColor=#152C3A;strokeWidth=1.65;align=center;verticalAlign=middle;text;strokeColor=none;fillColor=none;fontSize=18;">
+          <mxGeometry x="598" y="244" width="251" height="51" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

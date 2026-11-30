@@ -1,0 +1,35 @@
+﻿编号,章节,中文题名,英文题名,相关数据或源码,读取说明
+F01,2.1,PiPER 与倾斜平板的扫描几何,Scanning geometry of PiPER and the inclined plate,工程/results/schematics/fig01_world.csv；工程/results/schematics/fig01_scan.csv；工程/results/schematics/fig01_parameters.csv；报告配图/scene_overview.png；报告配图/scene_contact.png,开发回合 0，第 261 拍末；四面板共用同一工况，C/D 为同一姿态的静态渲染。
+F02,3.2,训练、诊断、开发与重放工况,"Conditions used for training, diagnosis, development and replay",工程/configs/scan_task.json；工程/configs/eval_panel.json；工程/piper_scan/train_v6_scan.py；工程/results/quantitative/replay_slide.csv,竖线为可抽样区间，圆点为开发条件；两个方框与相同坐标的圆点重合。
+F03,4.1,PPO 与传统控制器的闭环架构,Closed-loop architecture of the PPO-assisted controller,报告配图/扩写/结构图/F03.drawio；工程/piper_scan/v6_contact.py,沿实线解释传感、估计、策略和执行，虚线为离线评分。
+F04,4.2,接触扫描的阶段切换与结束条件,Scan phases and episode termination,工程/configs/sim_platform.json；工程/piper_scan/surface_wipe_env.py；工程/piper_scan/v6_contact.py,滑动阶段按位移结束，退出阶段有卸载力检验；区分 terminated 与 truncated。
+F05,4.3,一个控制拍中的观测、决策和仿真执行,"Observation, action and simulation within one control interval",工程/piper_scan/v6_contact.py；工程/piper_scan/course_surface_wipe.py；工程/piper_scan/rollout.py,决策前与执行后分开；正常为十个原生步，触发保护可能提前中断。
+F06,5.2,决策前的 70 维观测,The 70-dimensional observation before action selection,报告配图/扩写/结构图/F06.drawio；工程/piper_scan/surface_wipe_env.py；工程/piper_scan/v6_contact.py,四段索引从零计数，35+12+19+4；需解释名义法向投影与索引 67 的差别。
+F07,5.3,策略与价值网络及有界斜率映射,Policy and value networks and bounded slope mapping,报告配图/扩写/结构图/F07.drawio；工程/configs/training_plan.json,三条曲线是解析映射；a=0 返回 b，a=±1 到达 ±C。
+F08,5.4,推进项固定时的滑动奖励等值线,Slide reward contours at a fixed progress contribution,工程/piper_scan/v6_contact.py；工程/configs/sim_platform.json,固定推进项 0.10 的函数切片，不是测得的力速联合分布；虚线用同尺度容差，实测分箱按箱内统计。
+F09,6.1,对齐控制参数前后的诊断结果,Diagnostic comparison before and after matching controller settings,工程/data/training/admission.json；工程/data/training/scan_matched/episodes.jsonl,四格顺序 −10、−8、+8、+10°；改善空间是相对当次最好可行传统对照的差值。
+F10,6.2,PPO 训练奖励和回合长度,Training rewards and episode lengths,工程/results/quantitative/train_rollouts.csv；工程/results/quantitative/train_episodes.csv,80 个采样批；末回合仅记录 278 拍。
+F11,6.2,两个训练阶段的 PPO 更新统计,PPO update statistics over the two training stages,工程/data/training/updates.json；工程/piper_scan/train_v6_scan.py；工程/configs/training_plan.json,78 条 previous_update，切开两次 learn；6k 与 24k 最后一轮优化统计不在这些日志中。
+F12,6.2,按训练倾角划分的回合长度与回报,Episode length and return by training angle,工程/data/training/episodes.jsonl；工程/results/quantitative/train_episodes.csv；工程/data/training/reward_summary.json,每个标记对应一个完整回合；右图用回合回报除以实际拍数。
+F13,6.3,九种方法在开发工况上的平均重扫长度,Mean rescan length of nine methods on the development cases,工程/results/quantitative/dev_means.csv；工程/results/quantitative/dev_cases.csv,空心点为工况；菱形为八工况等权均值。
+F14,6.3,八个开发工况的逐格重扫长度,Rescan lengths for eight development conditions,工程/results/quantitative/dev_cases.csv,八行九列仅为同一开发实验的 72 个回合。
+F15,6.4,九种方法的坏箱原因,Causes of failed spatial bins for nine methods,工程/results/quantitative/dev_bins.csv；工程/data/development/pilot_dev_scoring.jsonl.gz,仅力、仅速度、两项与空箱互斥，各方法分母 192。
+F16,6.4,PPO 相对强调度的逐箱判定变化,Bin-level changes relative to the slope scheduler,工程/results/quantitative/dev_bins.csv,每个检查点 192 对；未标记的位置判定未变。
+F17,6.5,闭环重放中的法向力与扫描轴速度,Normal force and scan-axis speed in closed-loop replay,工程/results/quantitative/replay_slide.csv,开发子集，蓝实线强调度、红虚线 24k；横轴从首个滑动样本起算。
+F18,6.5,滑动开始后 1.5 秒内的力和速度,Force and speed during the first 1.5 s of sliding,工程/results/quantitative/replay_slide.csv,与前图相同的回合；局部放大不是一次新测试。
+F19,6.6,三组后续实验的代表性重扫结果,Rescan length under three follow-up settings,工程/results/quantitative/v61_flat_test.csv；工程/results/quantitative/v62_flat_test.csv；工程/results/quantitative/v62_curve_dev.csv,V6.1 平板独立、V6.2 平板独立、V6.2 曲面开发分别陈述。
+F20,6.6,平板进出段规划的重扫分解和耗时,Regional rescan length and duration for flat-plate planning,工程/data/later/v62/episodes.csv；工程/后续实验/V6.2/v62_phase.py,仅 run=flat_test；每法 16 回合，进入/中段/末端为前 4、中 6、末 2 mm。
+T01,3.1,机器人与仿真平台,Robot and simulation platform,工程/configs/sim_platform.json；工程/main.py,保留原实验运行版本；原机 CPU 构建与安装锁区分。
+T02,3.1,扫描与保护参数,Scanning and protection parameters,工程/configs/sim_platform.json；工程/configs/scan_task.json,明确单位与保护阈值。
+T03,3.1,扫描几何、采样周期与阶段参数,"Geometry, sampling intervals and phase parameters",工程/configs/sim_platform.json；工程/piper_scan/surface_wipe_env.py；工程/piper_scan/v6_contact.py,滑动时长取决于终点覆盖。
+T04,3.2,训练、诊断、开发与重放工况,"Training, diagnostic, development and replay conditions",工程/configs/scan_task.json；工程/configs/eval_panel.json；工程/results/quantitative/replay_slide.csv,必须保留早期诊断行。
+T05,3.3,逐拍记录的单位、时序和用途,"Units, timing and use of control records",工程/data/development/pilot_dev_scoring.jsonl.gz；工程/data/sample_obs.json；工程/piper_scan/v6_contact.py,公开估计力与离线真值不同；精简记录未包含全部决策观测。
+T06,3.4,回合 2 的空间分箱评分示例,Worked scoring example for episode 2,工程/data/development/pilot_dev_scoring.jsonl.gz；工程/results/quantitative/dev_bins.csv；工程/data/development/episodes.jsonl,以 tick 222 定位第 7 箱，再用该箱全部 9 个样本计算 MAE。
+T07,4.4,九种方法的输入及对照目的,Inputs and roles of the nine control methods,工程/configs/eval_panel.json；工程/piper_scan/eval_v6_pilot.py,三项简化动作对照从训练倾角拟合；真角度诊断有额外信息。
+T08,5.5,PPO 训练超参数,PPO training hyperparameters,工程/configs/training_plan.json；工程/piper_scan/ppo_params.py,300 步采样，75 个样本一个小批，每轮五个 epoch。
+T09,6.2,两个检查点的八项训练检查,Eight training checks at the two checkpoints,工程/data/training/summary.json；工程/piper_scan/train_v6_scan.py,相关系数取两项绝对力误差；训练边界的 90% 与机械合格的 98% 分开。
+T10,6.3,九种方法的开发结果,Development results for nine control methods,工程/data/development/scan_paired.csv；工程/results/quantitative/dev_means.csv,RMSE 对单回合滑动拍计算，再对八个工况等权平均。
+T11,6.3,强调度与 PPO 的逐工况结果,Paired results for the scheduler and PPO checkpoints,工程/results/quantitative/dev_cases.csv,三种方法共享全部八格；单元为重扫 mm。
+T12,6.4,发生判定翻转的空间箱,Spatial bins with a change in classification,工程/results/quantitative/dev_bins.csv,速度项为有符号均差，阈值作用于其绝对值。
+T13,6.6,后续实验的代表性结果,Selected results from follow-up experiments,工程/results/quantitative/v61_flat_test.csv；工程/results/quantitative/v62_flat_test.csv；工程/results/quantitative/v62_curve_dev.csv,两项耗时为 9.23875 s 和 10.91125 s，保留源值精度。
+T14,6.7,结论的证据与待验证问题,Evidence and remaining questions,工程/data/training/summary.json；工程/results/quantitative/dev_bins.csv；工程/results/quantitative/replay_slide.csv；工程/data/later/v62/episodes.csv,区分已经测得的现象、合理解释以及未来实验。

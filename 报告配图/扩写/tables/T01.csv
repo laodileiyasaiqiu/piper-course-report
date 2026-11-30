@@ -1,0 +1,7 @@
+﻿参数,设定值
+机械臂 / 任务模型,PiPER 六轴 / agilex_piper
+仿真器 / 逆运动学,MuJoCo 3.17.0 / Mink 1.4.0
+环境 / 策略库,Gymnasium 1.4.0 / SB3 2.9.2
+Python / Torch,3.11.15 / 2.15.0+cpu
+决策周期 / 原生步长,20 ms / 2 ms
+探针长度 / 球头半径,180 mm / 3.5 mm

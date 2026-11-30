@@ -1,6 +1,8 @@
-"""根据实验汇总 CSV 离线绘制报告图 1 与图 5–9。"""
+"""根据实验汇总 CSV 离线绘制报告里的数据图与扫描几何图。"""
 
 import csv
+import subprocess
+import sys
 from pathlib import Path
 
 import matplotlib as mpl
@@ -150,7 +152,7 @@ def plot_geometry():
         panel(ax, t)
 
     fig.supxlabel("固定补偿，−11°，初始间隙 1.95 mm；C、D 为第 261 拍末同一姿态的静态渲染。", fontsize=9)
-    save(fig, "fig01_geometry_and_scene")
+    save(fig, "F01")
 
 
 def plot_training_history():
@@ -176,7 +178,7 @@ def plot_training_history():
     c.set(xlabel="回合序号", ylabel="已观测控制步数", ylim=(240, 535))
     c.legend(loc="lower left", ncol=2)
     panel(c, "(B)  已记录的训练回合长度")
-    save(fig, "fig05_training")
+    save(fig, "F10")
 
 
 def plot_method_comparison():
@@ -204,7 +206,7 @@ def plot_method_comparison():
         bbox_to_anchor=(0.5, 1),
         ncol=2,
     )
-    save(fig, "fig06_method_means")
+    save(fig, "F13")
 
 
 def plot_case_matrix():
@@ -235,7 +237,7 @@ def plot_case_matrix():
     a.tick_params(length=0)
     c = fig.colorbar(im, ax=a, shrink=0.88, ticks=[0, 3, 6, 9, 12], pad=0.025)
     c.set_label("重扫长度/mm")
-    save(fig, "fig07_case_matrix")
+    save(fig, "F14")
 
 
 def plot_replay_traces():
@@ -262,7 +264,7 @@ def plot_replay_traces():
         loc="outside lower center",
         ncol=3,
     )
-    save(fig, "fig08_replay_traces")
+    save(fig, "F17")
 
 
 def plot_followup_protocols():
@@ -309,7 +311,7 @@ def plot_followup_protocols():
         )
         panel(ax, title)
     axs[0].set_ylabel("平均重扫长度/mm")
-    save(fig, "fig09_later_protocols")
+    save(fig, "F19")
 
 
 if __name__ == "__main__":
@@ -320,3 +322,6 @@ if __name__ == "__main__":
     plot_case_matrix()
     plot_replay_traces()
     plot_followup_protocols()
+
+    for filename in ("derive.py", "observation_example.py", "plot.py"):
+        subprocess.run([sys.executable, "-B", str(HERE / "扩写" / "scripts" / filename)], check=True)

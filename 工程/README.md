@@ -76,3 +76,7 @@ uv sync --locked --no-install-project --no-dev --python 3.11.15
 ## 模型致谢
 
 `assets/model_cache/` 内置的 PiPER 六轴机械臂模型与网格文件来自 MuJoCo Menagerie（`agilex_piper`），附带原始 [MIT 许可文件](assets/model_cache/models/agilex_piper-4f81f24a9aa3be3a/LICENSE)。
+
+## 报告图表
+
+从项目根目录运行 `python 报告配图/plot_results.py` 可从保存的记录重绘数据图和几何图。控制阶段与信号流等五幅示意图另附 draw.io 源文件。[图表与数据位置](../报告配图/图表索引.csv)
